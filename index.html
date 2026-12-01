@@ -29,7 +29,21 @@
         <span><b>Jenis kriteria</b> benefit (makin besar makin baik) dan cost (makin kecil makin baik)</span>
         <span><b>Ukuran jarak</b> Euclidean</span>
       </div>
+    </div>
+  </header>
 
+  <nav class="scroll" aria-label="Bagian halaman">
+    <a href="#demo">Demo visual</a>
+    <a href="#langkah">Langkah: analogi &amp; rumus</a>
+    <a href="#lab">Laboratorium</a>
+    <a href="#perbandingan">TOPSIS vs SAW</a>
+    <a href="#studi">Studi kasus &amp; diskusi</a>
+  </nav>
+
+  <section class="band band--demo" id="demo">
+    <div class="wrap">
+      <h2>Intuisi visual: dekat ke impian, jauh dari mimpi buruk</h2>
+      <p class="note note--lead">Geser titik lima tempat wisata contoh di bawah ini atau ubah bobot harga vs rating untuk melihat titik ideal A⁺, A⁻, dan ranking berubah seketika.</p>
       <div class="demo">
         <div>
           <div class="legend">
@@ -51,13 +65,7 @@
         </div>
       </div>
     </div>
-  </header>
-
-  <nav class="scroll" aria-label="Bagian halaman">
-    <a href="#langkah">Langkah: analogi &amp; rumus</a>
-    <a href="#lab">Laboratorium</a>
-    <a href="#studi">Studi kasus &amp; diskusi</a>
-  </nav>
+  </section>
 
   <section class="band" id="langkah">
     <div class="wrap">
@@ -138,6 +146,73 @@ Laptop E,10,16,11,1.5</textarea>
           <div class="tabs" id="tabs" role="tablist"></div>
           <div class="tbl" id="tbl"></div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--split" id="perbandingan">
+    <div class="wrap">
+      <h2>Perbandingan TOPSIS vs SAW</h2>
+      <p class="note note--lead">SAW (<i>Simple Additive Weighting</i>) adalah metode SPK yang sering dipelajari sebelum TOPSIS. Keduanya sama-sama memakai matriks keputusan dan bobot kriteria, tetapi cara menormalkan data dan menghitung skor akhirnya berbeda.</p>
+
+      <div class="scroll">
+        <table class="table--compare">
+          <thead>
+            <tr>
+              <th>Aspek</th>
+              <th>TOPSIS</th>
+              <th>SAW</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Ide dasar</b></td>
+              <td>Paling dekat ke solusi ideal positif \(A^+\) dan paling jauh dari ideal negatif \(A^-\).</td>
+              <td>Menjumlahkan seluruh nilai kriteria yang sudah dinormalkan dan dikalikan bobot.</td>
+            </tr>
+            <tr>
+              <td><b>Normalisasi</b></td>
+              <td>Normalisasi vektor: \(r_{ij} = \frac{x_{ij}}{\sqrt{\sum x_{ij}^2}}\)</td>
+              <td>Min–max rasio: benefit \(r_{ij} = \frac{x_{ij}}{\max x_j}\), cost \(r_{ij} = \frac{\min x_j}{x_{ij}}\)</td>
+            </tr>
+            <tr>
+              <td><b>Skor akhir</b></td>
+              <td>Kedekatan relatif: \(V_i = \frac{D_i^-}{D_i^- + D_i^+}\)</td>
+              <td>Penjumlahan terbobot: \(V_i = \sum_j w_j r_{ij}\)</td>
+            </tr>
+            <tr>
+              <td><b>Nilai 0 pada cost</b></td>
+              <td>Aman — harga Rp0 tetap bisa dihitung langsung tanpa error.</td>
+              <td>Bermasalah — \(\frac{\min x_j}{0}\) menghasilkan pembagian dengan nol (perlu modifikasi data/rumus).</td>
+            </tr>
+            <tr>
+              <td><b>Karakteristik</b></td>
+              <td>Mempertimbangkan dua kutub (terbaik &amp; terburuk) sekaligus; lebih sensitif pada rentang tiap kolom.</td>
+              <td>Sederhana, cepat dihitung tangan, dan intuitif; hanya melihat rasio terhadap nilai ekstrem.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel cmp-box">
+        <h3>Simulasi cepat: bandingkan ranking TOPSIS vs SAW</h3>
+        <p class="note note--tight">Contoh 4 tempat wisata dengan harga non-nol (agar SAW standar bisa dihitung). Baris yang disorot menandakan peringkat TOPSIS dan SAW berbeda.</p>
+        <div class="cmp-sliders">
+          <label>
+            <span>Harga (cost) <b id="cmpWhVal">40%</b></span>
+            <input type="range" id="cmpWh" min="0" max="10" step="1" value="4">
+          </label>
+          <label>
+            <span>Rating (benefit) <b id="cmpWrVal">40%</b></span>
+            <input type="range" id="cmpWr" min="0" max="10" step="1" value="4">
+          </label>
+          <label>
+            <span>Fasilitas (benefit) <b id="cmpWfVal">20%</b></span>
+            <input type="range" id="cmpWf" min="0" max="10" step="1" value="2">
+          </label>
+        </div>
+        <p class="cmp-summary" id="cmpSummary"></p>
+        <div class="scroll" id="cmpTable"></div>
       </div>
     </div>
   </section>
