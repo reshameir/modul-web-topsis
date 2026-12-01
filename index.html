@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab TOPSIS Interaktif</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/main.css">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [["\\(", "\\)"]] },
+      svg: { fontCache: "global" }
+    };
+  </script>
+  <script type="module" src="./src/main.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+
+  <header class="band hero">
+    <div class="wrap">
+      <h1>TOPSIS: pilih yang paling dekat dengan impian, paling jauh dari mimpi buruk</h1>
+      <p class="lead">
+        TOPSIS (<i>Technique for Order Preference by Similarity to Ideal Solution</i>) membandingkan setiap alternatif dengan dua titik khayalan: <b>solusi ideal positif</b>, gabungan nilai terbaik dari semua kriteria, dan <b>solusi ideal negatif</b>, gabungan nilai terburuk. Alternatif terbaik adalah yang paling dekat ke titik pertama sekaligus paling jauh dari titik kedua.
+      </p>
+      <div class="facts">
+        <span><b>Dikembangkan</b> Hwang &amp; Yoon, 1981</span>
+        <span><b>Jenis kriteria</b> benefit (makin besar makin baik) dan cost (makin kecil makin baik)</span>
+        <span><b>Ukuran jarak</b> Euclidean</span>
+      </div>
+
+      <div class="demo">
+        <div>
+          <div class="legend">
+            <span><i class="dot dot--plus"></i>A⁺ tempat impian</span>
+            <span><i class="dot dot--minus"></i>A⁻ mimpi buruk</span>
+            <span><i class="dot dot--alt"></i>alternatif, bisa digeser</span>
+          </div>
+          <div class="fig" id="demoFig">
+            <svg id="demoSvg" role="img" aria-label="Grafik harga dan rating lima tempat wisata dengan titik ideal positif dan negatif"></svg>
+          </div>
+        </div>
+        <div class="side">
+          <h3>Ranking langsung</h3>
+          <p class="hint">Geser titik di grafik atau ubah bobot. Klik nama untuk menyorot jaraknya.</p>
+          <ol class="rk" id="demoRank"></ol>
+          <label class="sl" for="demoW">Bobot harga <b id="demoWv">50%</b>, rating <b id="demoWr">50%</b></label>
+          <input type="range" id="demoW" min="0" max="100" value="50">
+          <button id="demoReset" class="btn-ghost-light">Kembalikan posisi awal</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="scroll" aria-label="Bagian halaman">
+    <a href="#langkah">Langkah: analogi &amp; rumus</a>
+    <a href="#lab">Laboratorium</a>
+    <a href="#studi">Studi kasus &amp; diskusi</a>
+  </nav>
+
+  <section class="band" id="langkah">
+    <div class="wrap">
+      <h2>Enam langkah TOPSIS, dari analogi ke rumus</h2>
+      <p class="note note--lead">Analogi: kamu dan teman-teman memilih satu tempat wisata di Semarang untuk akhir pekan.</p>
+      <div class="colhead">
+        <span>Langkah</span>
+        <span>Analoginya</span>
+        <span>Rumusnya</span>
+      </div>
+      <div class="steps" id="steps"></div>
+    </div>
+  </section>
+
+  <section class="band band--alt" id="lab">
+    <div class="wrap">
+      <h2>Laboratorium: coba sendiri</h2>
+      <p class="note note--lead">Pilih dataset, tentukan kriteria yang dipakai, jenisnya, dan bobotnya. Semua perhitungan diulang setiap kali ada perubahan.</p>
+      <div class="lab">
+        <div>
+          <div class="panel panel--card">
+            <h3>1. Data</h3>
+            <div class="ctl">
+              <span>Dataset</span>
+              <select id="ds">
+                <option value="smg">Wisata Semarang (57 tempat, data paper)</option>
+                <option value="mini">Contoh kecil (4 wisata, bisa dihitung tangan)</option>
+                <option value="csv">Data sendiri (tempel / unggah CSV)</option>
+              </select>
+            </div>
+            <div class="ctl" id="catBox">
+              <span>Kategori yang ikut</span>
+              <div class="chips" id="cats"></div>
+            </div>
+            <div class="ctl" id="csvBox" hidden>
+              <span>Kolom pertama = nama alternatif, kolom lain = angka</span>
+              <textarea id="csvTxt" spellcheck="false">Laptop,Harga (juta),RAM (GB),Baterai (jam),Berat (kg)
+Laptop A,8.5,8,6,1.6
+Laptop B,12,16,9,1.3
+Laptop C,6.9,8,5,2.1
+Laptop D,15,32,8,1.9
+Laptop E,10,16,11,1.5</textarea>
+              <div class="csv-actions">
+                <button class="pri" id="csvGo">Pakai data ini</button>
+                <label class="chip csv-upload">
+                  Unggah CSV
+                  <input type="file" id="csvFile" accept=".csv,text/csv,text/plain">
+                </label>
+              </div>
+              <p class="err" id="csvErr"></p>
+            </div>
+          </div>
+
+          <div class="panel panel--card">
+            <h3>2. Kriteria</h3>
+            <div class="ctl presets" id="presets"></div>
+            <div id="crits" class="ctl"></div>
+            <p class="note">Bobot diisi bebas 0–10, lalu otomatis dinormalkan agar totalnya 1.</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="res-top res">
+            <div class="panel panel--card">
+              <h3 id="resTitle">Ranking</h3>
+              <ol class="rows" id="rows"></ol>
+              <button id="more" class="btn-more">Tampilkan semua</button>
+            </div>
+            <div>
+              <div class="panel panel--card">
+                <h3>Pengaruh sebenarnya tiap kriteria</h3>
+                <p class="note note--tight">Bobot yang kamu pasang dibandingkan dengan seberapa lebar rentang nilai terbobot \(y\). Kriteria yang nilainya mirip-mirip semua hanya sedikit memengaruhi jarak.</p>
+                <div class="inf" id="inf"></div>
+              </div>
+              <div class="panel panel--card" id="detail"></div>
+            </div>
+          </div>
+          <div class="tabs" id="tabs" role="tablist"></div>
+          <div class="tbl" id="tbl"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="studi">
+    <div class="wrap">
+      <h2>Studi kasus: rekomendasi wisata Semarang</h2>
+      <div class="res-top res-top--start">
+        <div>
+          <p>Dataset <i>Indonesia Tourism Destination</i> dari Kaggle berisi tempat wisata di lima kota. Untuk Semarang ada 57 tempat. Paper UNCLLE (2024) memakai tiga kriteria:</p>
+          <div class="scroll">
+            <table class="table--spaced">
+              <thead>
+                <tr>
+                  <th>Kriteria</th>
+                  <th>Kolom data</th>
+                  <th>Jenis</th>
+                  <th>Bobot</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Harga tiket</td><td>Price</td><td>Cost</td><td>0,3</td></tr>
+                <tr><td>Rating user</td><td>rata-rata Place_Ratings</td><td>Benefit</td><td>0,2</td></tr>
+                <tr><td>Rating Google</td><td>Rating</td><td>Benefit</td><td>0,5</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Preset <b>Paper</b> di laboratorium memakai pengaturan ini. Perhatikan panel <b>pengaruh sebenarnya</b>: harga tiket berkisar Rp0–200.000 sedangkan rating Google hanya 3,4–4,8, sehingga harga paling menentukan ranking walau bobotnya lebih kecil.</p>
+        </div>
+        <div>
+          <h3 class="discussion-title">Pertanyaan diskusi</h3>
+          <div class="qs">
+            <div><b>Bobot vs pengaruh.</b> Rating Google diberi bobot 0,5, tetapi pengaruhnya kecil. Bagaimana cara memilih kriteria atau bobot agar sesuai maksud?</div>
+            <div><b>Kriteria cost.</b> Kenapa harga tidak perlu diubah menjadi 1/harga? Apa yang terjadi pada tempat gratis jika dibalik?</div>
+            <div><b>Preferensi.</b> Coba preset "Backpacker hemat" dan "Pemburu rating". Apakah TOPSIS punya satu jawaban yang benar?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="band">
+    <div class="wrap">
+      <p>Sumber: materi Sistem Pendukung Keputusan, Metode TOPSIS (Udinus); Caturkusuma &amp; Saraswati, "Implementation Decision Support System for Tourism Destination in Semarang, Central Java using TOPSIS Method", UNCLLE Vol. 4 No. 1 (2024); dataset <i>Indonesia Tourism Destination</i> (Kaggle). Data contoh kecil dan laptop dibuat untuk latihan.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

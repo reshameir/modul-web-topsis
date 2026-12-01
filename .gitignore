@@ -1,0 +1,16 @@
+# Jupyter Notebooks
+*.ipynb
+.ipynb_checkpoints/
+
+# Vercel
+.vercel
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Logs & temp
+*.log
